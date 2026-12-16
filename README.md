@@ -6,7 +6,7 @@ Everything runs on your own computer, in the browser. Your songs, lyrics, record
 
 ## Heads up: this was made with AI
 
-This whole project is 100% AI-generated. I didn't write the code myself — I described what I wanted to Claude (Anthropic's AI), and it built everything.
+This whole project is 100% AI-generated. I didn't write the code myself — I described what I wanted to Claude, and it built everything.
 
 I just wanted a good DAW I could actually use at school, and this is how I got one. So please don't kill me for using AI 🙏
 
