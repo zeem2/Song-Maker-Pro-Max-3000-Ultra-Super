@@ -37,3 +37,7 @@ The app looks these up by name, so keep them if you change the model:
 - Bones: `body` (bounces on the beat) and `head` (tilts up for high notes, wobbles with vibrato)
 
 After you change the model, bump `CACHE` in `sw.js` so phones that use the app offline get the new file.
+
+## 2D Johan: assets/johan-sprites.png
+
+The "2D Johan" mode (press the 3D/2D Johan button on the Johan Sing tab) animates the pixel sprite sheet `assets/johan-sprites.png`. Each frame is 32×32, three frames per row, read left to right and top to bottom. The app plays the first 10 frames as a loop. To change him, edit the PNG and keep that grid. If you add or remove frames, change `n` in the `J2` object in `index.html`. Bump `CACHE` in `sw.js` after changing it.

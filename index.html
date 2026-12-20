@@ -58,7 +58,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mu
 /* region resize grip */
 .reg .rs{width:14px!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25));border-radius:0 10px 10px 0}
 .reg .rs::after{content:"";position:absolute;right:4px;top:50%;width:4px;height:18px;margin-top:-9px;border-left:2px solid rgba(255,255,255,.7);border-right:2px solid rgba(255,255,255,.7)}
-#singBox{margin:0 0 10px}#singer3d{display:block;width:100%;height:210px;margin:0 0 6px;pointer-events:none}#singer3d[hidden]{display:none}@media (max-height:520px){#singer3d{height:140px}}#singPad{display:block;width:100%;height:240px;border-radius:16px;border:1px solid rgba(255,255,255,.15);touch-action:none;cursor:grab}
+#singBox{margin:0 0 10px}#singer3d,#singer2d{display:block;width:100%;height:210px;margin:0 0 6px;pointer-events:none}#singer3d[hidden],#singer2d[hidden]{display:none}@media (max-height:520px){#singer3d,#singer2d{height:140px}}#singPad{display:block;width:100%;height:240px;border-radius:16px;border:1px solid rgba(255,255,255,.15);touch-action:none;cursor:grab}
 /* ---- Live Loops ---- */
 .lvWrap{overflow:auto;padding-bottom:6px}
 .lvGrid{display:grid;grid-template-columns:170px repeat(var(--n),minmax(96px,1fr));gap:8px;min-width:max-content}
@@ -233,6 +233,7 @@ label>.ic:first-child{margin-right:6px}
   <button data-tab="beats" class="on">Beats</button>
   <button data-tab="chords">Chords</button>
   <button data-tab="melody">Melody</button>
+  <button data-tab="johan">Johan Sing</button>
   <button data-tab="bass">808 &amp; bass</button>
   <button data-tab="arrange">Arrange</button>
   <button data-tab="live">Live Loops</button>
@@ -426,14 +427,17 @@ textarea{width:100%;min-height:90px;background:#0e0c17;color:var(--ink);border:1
 #afx label{display:flex;gap:6px;align-items:center;min-height:40px}
 </style>
 <section id="mplay" class="panel">
-  <div class="mSub"><button data-ps="strips" class="on">Chord strips</button><button data-ps="roll">Chord roll</button><button data-ps="melody">Melody</button><button data-ps="bass">Bass</button></div>
+  <div class="mSub"><button data-ps="strips" class="on">Chord strips</button><button data-ps="roll">Chord roll</button><button data-ps="melody">Melody</button><button data-ps="johan">Johan</button><button data-ps="bass">Bass</button></div>
   <div id="mStrips"></div>
   <p class="hint" id="mStripHint">Tap a strip to play that chord. Higher up the strip plays it higher. The bottom box plays the bass note. Glowing chords sound good next. Press record to write what you play into the song.</p>
 </section>
-<section id="melody" class="panel">
-  <fieldset id="singBox" hidden><legend>Johan Sing</legend><canvas id="singer3d" hidden aria-hidden="true"></canvas><canvas id="singPad" aria-label="Hold and drag to make Johan sing. Left to right changes the vowel, up and down changes the note."></canvas>
+<section id="johan" class="panel">
+  <fieldset id="singBox"><legend>Johan Sing</legend><canvas id="singer3d" hidden aria-hidden="true"></canvas><canvas id="singer2d" hidden aria-hidden="true"></canvas><canvas id="singPad" aria-label="Hold and drag to make Johan sing. Left to right changes the vowel, up and down changes the note."></canvas>
     <div class="bar" style="margin:6px 0 0"><label class="f">Echo <input type="range" id="singEcho" min="0" max="0.8" step="0.01" value="0.45"></label><button id="singerBtn">3D Johan</button></div>
     <p class="hint">Hold and drag to make Johan sing. Left to right goes ooh → oh → aah → eh → ee. Up and down changes the note, and it always stays in your song's key. The echo repeats in time with your beat. To put the singing voice in your song, pick a "Vowel Singer" sound as your melody or chords instrument.</p></fieldset>
+</section>
+<section id="melody" class="panel">
+
   <div class="tsel" id="mSel" hidden></div>
   <div class="bar">
     <label class="f">Lead sound <select id="leadInst"></select></label><button data-syn="lead" class="synB"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Synth editor</button>
@@ -1237,7 +1241,7 @@ $('undo').onclick=undo;$('redo').onclick=redo;
 
 // ---------- UI: tabs ----------
 let active='beats';
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{active=b.dataset.tab;if(typeof jamTab==='function')jamTab();document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.id===active));if(active==='chords'||active==='bass'||active==='melody'){layoutRoll()}if(active==='arrange')renderArr();if(active==='mix')Object.keys(TRKN).forEach(drawEQ);renderKInfo();if(active==='bass')draw808();if(active==='vocals')drawVox();if(active==='song'){speaks=null;drawSong()}if(active==='lyrics')renderLyr();if(active==='sampler'){peaks=null;drawClip()}});
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{active=b.dataset.tab;if(typeof jamTab==='function')jamTab();document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.id===active));if(active==='chords'||active==='bass'||active==='melody'){layoutRoll()}if(active==='arrange')renderArr();if(active==='mix')Object.keys(TRKN).forEach(drawEQ);renderKInfo();if(active==='bass')draw808();if(active==='vocals')drawVox();if(active==='song'){speaks=null;drawSong()}if(active==='lyrics')renderLyr();if(active==='johan'){requestAnimationFrame(drawSing);singerShow()}if(active==='sampler'){peaks=null;drawClip()}});
 
 // ---------- UI: beats ----------
 let padEls=[];
@@ -2839,7 +2843,7 @@ function mGo(t){mTab=t;document.body.dataset.mt=t;document.querySelectorAll('.mT
   kbForce=t==='play'&&mPS==='strips'?'chords':null;mRegSync();window.scrollTo(0,0)}
 function mPlaySub(ps){mPS=ps;document.querySelectorAll('.mSub [data-ps]').forEach(b=>b.classList.toggle('on',b.dataset.ps===ps));
   if(ps==='strips'){tabClick('chords');document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.id==='mplay'));renderStrips();kbForce='chords'}
-  else{tabClick(ps==='roll'?'chords':ps==='melody'?'melody':'bass');kbForce=null;const p=$(ps==='roll'?'chords':ps==='melody'?'melody':'bass');p.prepend(document.querySelector('.mSub'))}
+  else{const tb=ps==='roll'?'chords':ps==='melody'||ps==='johan'?ps:'bass';tabClick(tb);kbForce=null;$(tb).prepend(document.querySelector('.mSub'))}
   if(ps==='strips')$('mplay').prepend(document.querySelector('.mSub'))}
 document.querySelectorAll('.mSub [data-ps]').forEach(b=>b.onclick=()=>mPlaySub(b.dataset.ps));
 document.querySelectorAll('.mTabs [data-m]').forEach(b=>b.onclick=()=>mGo(b.dataset.m));
@@ -3054,7 +3058,7 @@ const TIPS={play:'Play or stop the music (Space bar)',modeBtn:'Loop only the pat
  kit:'Swap every drum row to a different drum kit',steps:'How long the beat loop is',vary:'Make small random changes to the beat',fill1:'Add a short drum fill at the end of the bar',fill2:'Add a big drum fill with toms at the end',cpBeat:'Copy this beat',psBeat:'Paste a copied beat into this pattern',clearBeat:'Remove every hit',
  inst:'The instrument that plays your chords',key:'The musical key. Changing it moves every note',scale:'Major sounds happy, minor sounds sad or moody',color:'Plain chords or fancier ones with 7ths and 9ths (jazzy, R&B)',rhythm:'How the chords are played: held, stabs, arpeggios…',prog:'Ready-made chord progressions',writeProg:'Write the chosen progression into the piano roll',
  leadInst:'The sound of your melody',mGen:'Make up a melody that fits your chords',mStyle:'How busy the generated melody is',kRec:'Record what you play on the keyboard into the piano roll',kTarget:'Which track your keyboard plays and records into',midiBtn:'Use a USB MIDI keyboard (Chrome or Edge on your GitHub site)',
- aPlay:'Play your whole song from the start',singBtn:'Johan Sing: drag to make Johan sing ooh, aah, ee',singerBtn:'Show or hide 3D Johan above the pad. Turn him off if your device feels slow',clipTools:'Time-stretch a clip to the beat, or chop it into pieces',regLonger:'Make the selected region one bar longer (it loops)',regShorter:'Make the selected region one bar shorter',metBtn:'Metronome: a click on every beat while you play',cycBtn:'Repeat part of the song over and over. Drag along the bar numbers to choose the part',drumBtn:'A virtual drummer that writes beats for you, like GarageBand',lvRec:'Record your Live Loops performance into the Arrange tab',hHarm:'Adds backup singers that follow the song key',hChoir:'Stack copies of your voice so it sounds like a group',vChop:'Cut your vocal into pieces and put them on the Sampler pads',humBtn:'Hum or sing a melody into your microphone and it turns into notes',tplBtn:'Start from a full example song',azIn:'Zoom in (or Ctrl + mouse wheel)',azOut:'Zoom out (or Ctrl + mouse wheel)',rowCtl:'Show or hide play, mute, solo, volume and delete for each drum row',addTrk:'Add another instrument, drum or audio track',regDup:'Copy the selected region or clip right after itself',regOpen:'Open this pattern in its editor',aClear:'Start the song list over',
+ aPlay:'Play your whole song from the start',singBtn:'Go to the Johan Sing tab: drag to make Johan sing ooh, aah, ee',singerBtn:'Switch Johan between 3D and 2D pixel art. 2D is lighter on slow devices',clipTools:'Time-stretch a clip to the beat, or chop it into pieces',regLonger:'Make the selected region one bar longer (it loops)',regShorter:'Make the selected region one bar shorter',metBtn:'Metronome: a click on every beat while you play',cycBtn:'Repeat part of the song over and over. Drag along the bar numbers to choose the part',drumBtn:'A virtual drummer that writes beats for you, like GarageBand',lvRec:'Record your Live Loops performance into the Arrange tab',hHarm:'Adds backup singers that follow the song key',hChoir:'Stack copies of your voice so it sounds like a group',vChop:'Cut your vocal into pieces and put them on the Sampler pads',humBtn:'Hum or sing a melody into your microphone and it turns into notes',tplBtn:'Start from a full example song',azIn:'Zoom in (or Ctrl + mouse wheel)',azOut:'Zoom out (or Ctrl + mouse wheel)',rowCtl:'Show or hide play, mute, solo, volume and delete for each drum row',addTrk:'Add another instrument, drum or audio track',regDup:'Copy the selected region or clip right after itself',regOpen:'Open this pattern in its editor',aClear:'Start the song list over',
  vRec:'Record your voice with the beat. Use headphones!',vPrev:'Hear your vocal with its effects',vPre:'Quick vocal sound settings',tOn:'Auto-tune snaps your voice onto the right notes',tMode:'Song key: snaps to notes that fit the song. Any note: snaps to the nearest note',
  xGo:'Save your song as an MP3 file',xTracks:'Save every track as its own MP3, in a zip file',pSave:'Save everything to a project file you can open later',shareGo:'Make a link your friends can open to hear your song',sharePrev:'See what your friends will see',artist:'Your name, shown on play links',
  lofi:'Lo-fi muffles the whole song like an old tape',sat:'Warm, slightly crunchy saturation on the whole song',scAmt:'How much the other tracks duck when the kick hits',autoMix:'Balance the track volumes automatically'};
@@ -3502,19 +3506,22 @@ function drawSing(){const cv=$('singPad'),dpr=devicePixelRatio||1,W=cv.clientWid
   const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'rgba(255,110,199,.25)');gr.addColorStop(1,'rgba(164,107,255,.3)');g.fillStyle=gr;g.fillRect(0,0,W,H);
   g.fillStyle='rgba(255,255,255,.6)';g.font='700 14px Inter,sans-serif';g.textAlign='center';['ooh','oh','aah','eh','ee'].forEach((l,i)=>g.fillText(l,(i/4)*(W-40)+20,H-10));
   g.font='600 11px Inter,sans-serif';g.textAlign='left';g.fillText('high',6,16);g.fillText('low',6,H-28);
-  // a simple face that opens its mouth more for "aah" (just a finger dot when the 3D singer is showing)
+  // a simple face that opens its mouth more for "aah" (just a finger dot when 2D or 3D Johan is showing)
   const s=sing,x=s?s.x:.5,y=s?s.y:.5,cx=x*W,cy=y*H,open=s?(1-Math.abs(x-.5)*2)*.8+.2:.15;
-  if(singer3dOn()){if(s){g.fillStyle='rgba(255,216,74,.85)';g.beginPath();g.arc(cx,cy,14,0,7);g.fill()}return}
+  if(johanCanvas()){if(s){g.fillStyle='rgba(255,216,74,.85)';g.beginPath();g.arc(cx,cy,14,0,7);g.fill()}return}
   g.fillStyle=s?'#ffd84a':'rgba(255,216,74,.55)';g.beginPath();g.arc(cx,cy,22,0,7);g.fill();g.fillStyle='#2a1d00';g.beginPath();g.arc(cx-8,cy-6,2.5,0,7);g.arc(cx+8,cy-6,2.5,0,7);g.fill();
   g.beginPath();g.ellipse(cx,cy+8,x<.5?5:x>.8?9:7,Math.max(1.5,8*open),0,0,7);g.fill()}
 $('singPad').addEventListener('pointerdown',singStart);$('singPad').addEventListener('pointermove',singMove);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('singPad').addEventListener(ev,singEnd));
-$('singBtn').onclick=()=>{const f=$('singBox');f.hidden=!f.hidden;$('singBtn').classList.toggle('on',!f.hidden);if(!f.hidden){requestAnimationFrame(drawSing);singerShow()}};
+$('singBtn').onclick=()=>{if(mm){mGo('play');mPlaySub('johan')}else tabClick('johan')};
 
-// ---------- 3D singer: "Johan" (assets/singer.glb, made by tools/make_singer.py) lip-syncs to the Sing pad and Vowel Singer notes ----------
-// three.js loads only when the Sing pad opens. If WebGL or the model fails, the 2D face in drawSing() stays.
-const SG={on:ls('songmaker-singer3d')!=='0',ok:false,busy:null,fail:false,vis:false,raf:0,q:[],w:{},pk:.05,x:.5,open:0,tilt:0,brow:0,nb:2,bk:-9,h0:0,cur:null};
+// ---------- Johan: the singer on the Johan Sing tab, in 3D (assets/singer.glb, made by tools/make_singer.py) or 2D (the pixel sprite sheet assets/johan-sprites.png) ----------
+// He lip-syncs to the pad and to Vowel Singer notes. three.js loads only when 3D is shown. If WebGL fails he is 2D; if the sprites fail too, the drawn face in drawSing() stays.
+const SG={on:ls('songmaker-singer3d')!=='0',ok:false,busy:null,fail:false,vis:{},raf:0,q:[],pk:.05,x:.5,open:0,tilt:0,brow:0,nb:2,bk:-9,h0:0,cur:null,ph:0};
+const J2={img:null,ok:false,fail:false,busy:null,n:10,cols:3,cell:32};
 const SG_MOUTH=['mouth_ooh','mouth_oh','mouth_aah','mouth_eh','mouth_ee'];
 function singer3dOn(){return SG.ok&&SG.on}
+function singer2dOn(){return J2.ok&&!singer3dOn()}
+function johanCanvas(){return singer3dOn()?$('singer3d'):singer2dOn()?$('singer2d'):null}
 function sgClamp(v,a=0,b=1){return Math.max(a,Math.min(b,v))}
 function sgWebGL(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}}
 function singerLoad(){if(SG.ok||SG.fail)return Promise.resolve(SG.ok);if(SG.busy)return SG.busy;
@@ -3534,14 +3541,18 @@ function singerLoad(){if(SG.ok||SG.fail)return Promise.resolve(SG.ok);if(SG.busy
     Object.assign(SG,{T,r,sc,cam,head,body,morph,hq:head.quaternion.clone(),bp:body.position.clone(),
       ax:new T.Vector3(1,0,0).applyQuaternion(pq),az:new T.Vector3(0,0,1).applyQuaternion(pq),up:new T.Vector3(0,1,0).applyQuaternion(bq),
       q1:new T.Quaternion(),q2:new T.Quaternion(),ok:true});
-    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();SG.ok=false;SG.fail=true;cv.hidden=true;drawSing()});
-    new IntersectionObserver(es=>{SG.vis=es[es.length-1].isIntersecting;singerKick()}).observe(cv);
-    return true}catch(e){console.warn('3D singer off, using the 2D face:',e.message||e);SG.fail=true;return false}})()}
-function singerShow(){$('singerBtn').classList.toggle('on',SG.on&&!SG.fail);if(!SG.on){$('singer3d').hidden=true;drawSing();return}
-  singerLoad().then(ok=>{$('singer3d').hidden=!(ok&&SG.on);$('singerBtn').classList.toggle('on',ok&&SG.on);drawSing();singerKick()})}
+    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();SG.ok=false;SG.fail=true;singerShow()});
+    return true}catch(e){console.warn('3D Johan is off, showing 2D Johan:',e.message||e);SG.fail=true;return false}})()}
+function spritesLoad(){if(J2.ok||J2.fail)return Promise.resolve(J2.ok);if(J2.busy)return J2.busy;
+  return J2.busy=new Promise(res=>{const im=new Image();im.onload=()=>{J2.img=im;J2.ok=true;res(true)};im.onerror=()=>{J2.fail=true;console.warn('2D Johan sprites did not load');res(false)};im.src='assets/johan-sprites.png'})}
+// show 3D or 2D Johan (whichever is picked and works), then start drawing
+function singerShow(){singerBtnSync();Promise.all([SG.on?singerLoad():Promise.resolve(false),spritesLoad()]).then(()=>{
+  $('singer3d').hidden=!singer3dOn();$('singer2d').hidden=!singer2dOn();singerBtnSync();drawSing();singerKick()})}
+// the button says which Johan you see; press it to switch
+function singerBtnSync(){const b=$('singerBtn'),d3=SG.on&&!SG.fail;b.textContent=d3?'3D Johan':'2D Johan';b.classList.toggle('on',d3);b.disabled=SG.fail}
 $('singerBtn').onclick=()=>{SG.on=!SG.on;ls('songmaker-singer3d',SG.on?'1':'0');singerShow()};
 // loudness: one AnalyserNode that the sing pad voice and Vowel Singer notes feed into
-function singerTap(node){if(!SG.ok||!ctx||node.context!==ctx)return;
+function singerTap(node){if(!ctx||node.context!==ctx)return;
   if(!SG.an||SG.an.context!==ctx){SG.an=ctx.createAnalyser();SG.an.fftSize=256;SG.buf=new Uint8Array(SG.an.fftSize);const z=ctx.createGain();z.gain.value=0;connect(SG.an,z,ctx.destination)}node.connect(SG.an)}
 function singerLevel(){if(!SG.an)return 0;SG.an.getByteTimeDomainData(SG.buf);let s=0;for(const v of SG.buf){const d=(v-128)/128;s+=d*d}return Math.sqrt(s/SG.buf.length)}
 // song notes from a Vowel Singer instrument: remember when they sound so the mouth can follow their vowels
@@ -3549,13 +3560,13 @@ function singerNote(c,amp,t,end,x0,x1,midi,stop){if(c!==ctx||!singerLive())retur
   SG.q.push({t,end,x0,x1,tx:t+Math.max(.08,Math.min(.55,(end-t)*.6)),midi});if(SG.q.length>64)SG.q.splice(0,SG.q.length-64);
   setTimeout(()=>{try{amp.disconnect(SG.an)}catch(e){}},Math.max(0,(stop-c.currentTime)*1000+300))}
 function singerSongNote(at){SG.q=SG.q.filter(n=>n.end>at);let n=null;for(const m of SG.q)if(m.t<=at&&(!n||m.t>n.t))n=m;return n}
-function singerLive(){return SG.ok&&SG.on&&SG.vis&&!document.hidden&&!$('singBox').hidden}
+// draw only while Johan is on screen and the browser tab is showing
+function singerLive(){const cv=johanCanvas();return !!cv&&!cv.hidden&&!!SG.vis[cv.id]&&!document.hidden}
 function singerKick(){if(singerLive()&&!SG.raf){SG.t=0;SG.raf=requestAnimationFrame(singerFrame)}}
 document.addEventListener('visibilitychange',singerKick);
+{const io=new IntersectionObserver(es=>{for(const e of es)SG.vis[e.target.id]=e.isIntersecting;singerKick()});io.observe($('singer3d'));io.observe($('singer2d'))}
 function sgMorph(name,w){for(const o of SG.morph){const i=o.morphTargetDictionary[name];if(i!==undefined)o.morphTargetInfluences[i]=w}}
 function singerFrame(){SG.raf=0;if(!singerLive())return;SG.raf=requestAnimationFrame(singerFrame);
-  const cv=$('singer3d'),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
-  if(W!==SG.W||H!==SG.H){SG.W=W;SG.H=H;SG.r.setSize(W,H,false);SG.cam.aspect=W/H;SG.cam.updateProjectionMatrix()}
   const now=performance.now()/1000,dt=Math.min(.1,SG.t?now-SG.t:0),at=ctx?ctx.currentTime:0;SG.t=now;
   const lv=singerLevel();SG.pk=Math.max(.02,lv,SG.pk*Math.pow(.5,dt/2));const loud=sgClamp(lv/SG.pk);
   // what is singing right now: the pad first, then a Vowel Singer note in the song
@@ -3564,21 +3575,38 @@ function singerFrame(){SG.raf=0;if(!singerLive())return;SG.raf=requestAnimationF
   else{const n=ctx&&singerSongNote(at);if(n){cur=n;x=n.x0+(n.x1-n.x0)*sgClamp((at-n.t-.04)/Math.max(.01,n.tx-n.t-.04));tilt=sgClamp((n.midi-62)/12,-1,1);open=(.3+.7*loud)*sgClamp((n.end-at)/.12)}}
   if(cur!==SG.cur){SG.cur=cur;SG.h0=now}
   const k=1-Math.exp(-dt*16),k2=1-Math.exp(-dt*6);SG.x+=(x-SG.x)*k;SG.open+=(open-SG.open)*k;SG.tilt+=((cur?tilt:0)-SG.tilt)*k2;SG.brow+=((cur?Math.max(0,SG.tilt)*.9:0)-SG.brow)*k2;
+  // a vibrato wobble while holding a note, a slow sway when resting, and a bounce on every beat while the song plays
+  const held=cur?sgClamp((now-SG.h0-.3)/.5):0,roll=Math.sin(now*2*Math.PI*5.4)*.04*held+Math.sin(now*1.3)*.035*(1-held);
+  const beat=playing&&ctx?Math.pow(1-(at*S.bpm/60)%1,3):0;
+  if(singer3dOn())johan3d(now,held,roll,beat);else johan2d(now,dt,roll,beat)}
+function johan3d(now,held,roll,beat){const cv=$('singer3d'),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  if(W!==SG.W||H!==SG.H){SG.W=W;SG.H=H;SG.r.setSize(W,H,false);SG.cam.aspect=W/H;SG.cam.updateProjectionMatrix()}
   // mouth: blend the two nearest vowel shapes, opened by loudness; the rest is "closed"
   const p=sgClamp(SG.x)*4,i=Math.min(3,Math.floor(p)),f=p-i;SG_MOUTH.forEach((m,j)=>sgMorph(m,SG.open*(j===i?1-f:j===i+1?f:0)));sgMorph('mouth_closed',1-SG.open);
-  // random blinks and raised brows on high notes
+  // blinks and raised brows, if the model has them
   if(now>SG.nb){SG.bk=now;SG.nb=now+2+Math.random()*4}sgMorph('blink',sgClamp(1-Math.abs(now-SG.bk-.08)/.08));sgMorph('brows_up',SG.brow);
-  // head: up for high notes, a vibrato wobble while holding a note, a slow sway when idle
-  const held=cur?sgClamp((now-SG.h0-.3)/.5):0,roll=Math.sin(now*2*Math.PI*5.4)*.04*held+Math.sin(now*1.3)*.035*(1-held);
+  // head up for high notes, with the wobble; body bounces
   SG.q1.setFromAxisAngle(SG.ax,-SG.tilt*.22+Math.sin(now*2*Math.PI*5.4+1)*.015*held);SG.q2.setFromAxisAngle(SG.az,roll);SG.head.quaternion.copy(SG.hq).premultiply(SG.q2).premultiply(SG.q1);
-  // body: bounce on every beat while the song plays, gentle breathing otherwise
-  const beat=playing&&ctx?Math.pow(1-(at*S.bpm/60)%1,3):0;SG.body.position.copy(SG.bp).addScaledVector(SG.up,-.09*beat+Math.sin(now*2.2)*.015);
+  SG.body.position.copy(SG.bp).addScaledVector(SG.up,-.09*beat+Math.sin(now*2.2)*.015);
   SG.r.render(SG.sc,SG.cam)}
-// for testing and debugging: what the singer is doing right now
-function singerState(){const st={ok:SG.ok,fail:SG.fail,on:SG.on,live:singerLive(),singing:!!sing,level:+singerLevel().toFixed(4),notes:SG.q.length};if(!SG.ok)return st;
+// 2D Johan: plays the sprite sheet's tongue wag (10 frames, 3 per row, 32x32 each), faster the louder he sings,
+// and stretches for the vowel: tall and narrow for "ooh", wide for "ee", bigger with loudness
+function johan2d(now,dt,roll,beat){const cv=$('singer2d'),dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  const cw=Math.round(W*dpr),ch=Math.round(H*dpr);if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;
+  SG.ph=(SG.ph+dt*(5+14*SG.open))%J2.n;const f=Math.floor(SG.ph),c=J2.cell,fx=(f%J2.cols)*c,fy=Math.floor(f/J2.cols)*c;
+  const s=Math.max(1,Math.floor(Math.min(H*.8,W*.6)/c*dpr))/dpr,v=(SG.x-.5)*2,o=SG.open;
+  const kx=(1+.14*v*o+.06*o)*(1+.08*beat),ky=(1-.1*v*o+.12*o)*(1-.08*beat);
+  g.save();g.translate(W/2,H*.93);
+  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(0,0,c*s*.3*kx,c*s*.045,0,0,7);g.fill();
+  g.rotate(roll*1.4-SG.tilt*.15);g.translate(0,-Math.abs(Math.sin(now*2.2))*2*(1-o));g.scale(kx,ky);
+  g.drawImage(J2.img,fx,fy,c,c,-c*s/2,-c*s*.97,c*s,c*s);g.restore()}
+// for testing and debugging: what Johan is doing right now
+function singerState(){const st={ok:SG.ok,fail:SG.fail,on:SG.on,mode:singer3dOn()?'3d':singer2dOn()?'2d':'face',button:$('singerBtn').textContent,live:singerLive(),singing:!!sing,level:+singerLevel().toFixed(4),notes:SG.q.length,frame:Math.floor(SG.ph),open:+SG.open.toFixed(2)};
+  if(!singer3dOn())return st;
   const o=SG.morph.find(m=>m.morphTargetDictionary.mouth_ooh!==undefined),d=o.morphTargetDictionary;st.mouth={};for(const k of [...SG_MOUTH,'mouth_closed'])st.mouth[k.slice(6)]=+o.morphTargetInfluences[d[k]].toFixed(2);
   st.pixelRatio=SG.r.getPixelRatio();st.bounce=+SG.body.position.distanceTo(SG.bp).toFixed(3);st.headTilt=+SG.tilt.toFixed(2);return st}
-$('singerBtn').classList.toggle('on',SG.on);
+singerBtnSync();
 
 // ---------- My Songs library ----------
 let libBusy=false,lastSaved=null;
