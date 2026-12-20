@@ -55,8 +55,18 @@ label>.ic:first-child{margin-right:6px}
 <div id="lsMenu" role="dialog" aria-label="Lessons"><div id="lsMenuCard"><h2>Mini lessons</h2><p class="hint">Each lesson shows you which button to press and waits for you to do it.</p><div id="lsList"></div><div class="lsBtns"><button id="lsMenuClose">Close</button></div></div></div>
 <div id="jamDlg" role="dialog" aria-label="Live jam"><div id="jamCard">
   <h2>Live jam</h2>
-  <div id="jamSetup">
-    <p class="hint">Edit the same song with friends at the same time. It needs your own free Firebase database, set up once (about 10 minutes):</p>
+  <div id="jamNone" hidden>
+    <p>Live jam lets you edit the same song with friends at the same time.</p>
+    <p class="hint">It isn't switched on for this site yet. Whoever made the site sets it up once, and then it works for everyone who visits. If a friend sent you an invite link, open that link instead.</p>
+    <div class="lsBtns"><button id="jamOwner">I made this site: set it up</button></div>
+  </div>
+  <div id="jamPub" hidden style="margin:10px 0;padding:12px;border-radius:14px;background:rgba(46,211,183,.12);border:1px solid rgba(46,211,183,.4)">
+    <b>Make live jam work for everyone</b>
+    <p class="hint" style="margin:6px 0">Right now only this browser knows your Firebase setup. Download this small file and upload it to your GitHub repo, next to index.html. After that, anyone who opens your site can start or join a jam without typing anything.</p>
+    <div class="lsBtns"><button id="jamDlCfg" class="on">Download firebase-config.json</button></div>
+  </div>
+  <div id="jamSetup" hidden>
+    <p class="hint">You only do this once, as the site's owner (about 10 minutes). When you're done, you'll download one small file for your GitHub repo, and then everyone who uses your site gets live jam automatically.</p>
     <ol class="jamSteps">
       <li>Go to <b>console.firebase.google.com</b>, sign in with your Google account and press <b>Create a project</b>. Name it something like <i>song-maker-jam</i>. You can turn Google Analytics off.</li>
       <li>In the left menu open <b>Build → Authentication</b>, press <b>Get started</b>, choose <b>Anonymous</b>, switch it on and <b>Save</b>.</li>
@@ -2443,7 +2453,12 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null
 function parseCfg(t){t=String(t||'');let o={};const m=t.match(/\{[\s\S]*\}/);if(!m)return null;const body=m[0];
   try{o=JSON.parse(body)}catch(e){o={};body.replace(/([A-Za-z]+)\s*:\s*["'`]([^"'`]+)["'`]/g,(_,k,v)=>{o[k]=v})}
   return o.apiKey&&o.projectId?o:null}
-function getCfg(){try{return JSON.parse(ls('songmaker-firebase')||'null')}catch(e){return null}}
+// the site's own Firebase project (web settings are public by design; the database rules protect it)
+const BUILTIN_FB={apiKey:'AIzaSyCg4vkaOk9NLl7Mh5NSlDPtUDiR3fjVR3Q',authDomain:'song-maker-jam.firebaseapp.com',databaseURL:'https://song-maker-jam-default-rtdb.firebaseio.com',projectId:'song-maker-jam',storageBucket:'song-maker-jam.firebasestorage.app',messagingSenderId:'100259704416',appId:'1:100259704416:web:b953e6c15d0a63c7e15d05'};
+let siteCfg=BUILTIN_FB;
+function getCfg(){try{const o=JSON.parse(ls('songmaker-firebase')||'null');if(o&&o.apiKey)return o}catch(e){}return siteCfg}
+// the site owner's firebase-config.json (uploaded next to index.html) switches live jam on for everyone
+if(!window.claude&&/^https?:$/.test(location.protocol))fetch('firebase-config.json',{cache:'no-cache'}).then(r=>r.ok?r.text():null).then(t=>{const c=t&&parseCfg(t);if(c&&c.databaseURL&&c.projectId!==BUILTIN_FB.projectId){siteCfg=c;if($('jamDlg').classList.contains('show'))jamView()}}).catch(()=>{});
 async function fbConnect(cfg){
   if(window.__jamMock)return window.__jamMock(cfg);
   const [A,Au,D]=await Promise.all([import(FB_BASE+'firebase-app.js'),import(FB_BASE+'firebase-auth.js'),import(FB_BASE+'firebase-database.js')]);
@@ -2465,8 +2480,9 @@ function jamRemote(val){if(!J||!val)return;let changed=false,pc=false;for(const 
   S=fix(S);rtCache.clear();clearTimeout(jamApplyT);jamApplyT=setTimeout(()=>{const fe=document.activeElement,keep=fe&&fe.id&&/INPUT|TEXTAREA/.test(fe.tagName)?[fe.id,fe.selectionStart]:null;
     renderAll();if(active==='arrange')renderArr();if(keep){const el=$(keep[0]);if(el){el.focus();try{el.setSelectionRange(keep[1],keep[1])}catch(e){}}}},60)}
 function jamMsg(t){$('jamMsg').textContent=t}
-function jamView(){const cfg=getCfg();$('jamSetup').hidden=!!cfg&&!J;$('jamStart').hidden=!cfg||!!J;$('jamIn').hidden=!J;if(!cfg||J)$('jamSetup').hidden=!!J||!!cfg;
-  if(!cfg&&!J)$('jamSetup').hidden=false;$('jamRestore').hidden=!!J||!ls('beatforge-before-jam');
+let jamOwnerOpen=false;
+function jamView(){const cfg=getCfg();$('jamNone').hidden=!!cfg||!!J||jamOwnerOpen;$('jamSetup').hidden=!!cfg||!!J||!jamOwnerOpen;$('jamStart').hidden=!cfg||!!J;$('jamIn').hidden=!J;
+  $('jamPub').hidden=!!J||!cfg||!!siteCfg||!!window.claude;$('jamReset').parentNode.hidden=!!siteCfg&&!ls('songmaker-firebase');$('jamRestore').hidden=!!J||!ls('beatforge-before-jam');
   if(J){$('jamCodeShow').textContent=J.code}$('jamName').value=ls('songmaker-jamname')||getArtist()||''}
 $('jamRules').textContent=JAM_RULES;
 $('jamBtn').onclick=()=>{jamView();$('jamDlg').classList.add('show')};
@@ -2476,7 +2492,10 @@ $('jamCopyRules').onclick=async()=>{try{await navigator.clipboard.writeText(JAM_
 $('jamCfgSave').onclick=()=>{const c=parseCfg($('jamCfg').value);if(!c){$('jamCfgMsg').textContent="That doesn't look like the firebaseConfig block. Copy everything from { to }.";return}
   if(!c.databaseURL){$('jamCfgMsg').textContent='The config has no databaseURL. Make sure you created the Realtime Database (step 3), then copy the config again from Project settings.';return}
   ls('songmaker-firebase',JSON.stringify(c));$('jamCfgMsg').textContent='';jamView()};
-$('jamReset').onclick=()=>{ls('songmaker-firebase',null);jamView()};
+$('jamReset').onclick=()=>{ls('songmaker-firebase',null);jamOwnerOpen=!siteCfg;jamView()};
+$('jamOwner').onclick=()=>{jamOwnerOpen=true;jamView()};
+$('jamDlCfg').onclick=async()=>{const c=getCfg();if(!c)return;const keep=['apiKey','authDomain','databaseURL','projectId','storageBucket','messagingSenderId','appId'],o={};keep.forEach(k=>{if(c[k])o[k]=c[k]});
+  const r=await saveFile('firebase-config.json',new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));jamMsg(r==='saved'?'Downloaded. Now upload firebase-config.json to your GitHub repo (Add file → Upload files) and commit. Live jam turns on for everyone about a minute later.':(saveMsg[r]||''))};
 const JAM_WORDS=['BEAT','BASS','LOOP','VIBE','FUNK','SYNC','KICK','TUNE','DRUM','JAZZ','WAVE','GLOW'];
 function newCode(){return JAM_WORDS[Math.floor(Math.random()*JAM_WORDS.length)]+'-'+(1000+Math.floor(Math.random()*9000))}
 function cleanCode(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12)}
