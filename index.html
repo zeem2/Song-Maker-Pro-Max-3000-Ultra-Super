@@ -58,6 +58,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mu
 /* region resize grip */
 .reg .rs{width:14px!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25));border-radius:0 10px 10px 0}
 .reg .rs::after{content:"";position:absolute;right:4px;top:50%;width:4px;height:18px;margin-top:-9px;border-left:2px solid rgba(255,255,255,.7);border-right:2px solid rgba(255,255,255,.7)}
+#singBox{margin:0 0 10px}#singPad{display:block;width:100%;height:240px;border-radius:16px;border:1px solid rgba(255,255,255,.15);touch-action:none;cursor:grab}
 /* ---- Live Loops ---- */
 .lvWrap{overflow:auto;padding-bottom:6px}
 .lvGrid{display:grid;grid-template-columns:170px repeat(var(--n),minmax(96px,1fr));gap:8px;min-width:max-content}
@@ -430,6 +431,9 @@ textarea{width:100%;min-height:90px;background:#0e0c17;color:var(--ink);border:1
   <p class="hint" id="mStripHint">Tap a strip to play that chord. Higher up the strip plays it higher. The bottom box plays the bass note. Glowing chords sound good next. Press record to write what you play into the song.</p>
 </section>
 <section id="melody" class="panel">
+  <fieldset id="singBox" hidden><legend>Sing pad</legend><canvas id="singPad" aria-label="Hold and drag to sing. Left to right changes the vowel, up and down changes the note."></canvas>
+    <div class="bar" style="margin:6px 0 0"><label class="f">Echo <input type="range" id="singEcho" min="0" max="0.8" step="0.01" value="0.45"></label></div>
+    <p class="hint">Hold and drag to make the singer sing. Left to right goes ooh → oh → aah → eh → ee. Up and down changes the note, and it always stays in your song's key. The echo repeats in time with your beat. To put the singing voice in your song, pick a "Vowel Singer" sound as your melody or chords instrument.</p></fieldset>
   <div class="tsel" id="mSel" hidden></div>
   <div class="bar">
     <label class="f">Lead sound <select id="leadInst"></select></label><button data-syn="lead" class="synB"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Synth editor</button>
@@ -440,6 +444,7 @@ textarea{width:100%;min-height:90px;background:#0e0c17;color:var(--ink);border:1
     <label class="f" style="flex-direction:row;align-items:center;gap:6px;min-height:40px"><input type="checkbox" id="mglide"> New notes slide</label>
     <label class="f">Melody idea <select id="mStyle"><option value="chill">Chill</option><option value="catchy" selected>Catchy</option><option value="busy">Busy</option></select></label>
     <button id="mGen" class="on"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> Generate melody</button>
+    <button id="singBtn"><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg> Sing pad</button>
     <button id="humBtn" class="mrec"><svg class="ic" aria-hidden="true"><use href="#i-rec"/></svg> Hum a melody</button>
   </div>
   <div class="acts" id="macts"></div>
@@ -1033,7 +1038,7 @@ function playSmp(c,out,name,P,t,midi,dur,vel,from,live){const bank=SMP.get(P.smp
 async function smpReady(){const names=new Set([S.inst,S.leadInst,S.bassInst,...(S.xtracks||[]).map(x=>x.inst)]);const keys=[...names].map(n=>ALLSYN[n]&&ALLSYN[n].smp).filter(Boolean);await Promise.all(keys.map(k=>loadSmp(k).catch(()=>{})))}
 function playNote(c,out,name,t,midi,dur,vel,from=null,live=false){
   if(name===E808)return play808(c,out,t,midi,dur,vel,from,false);
-  const P=ALLSYN[name];if(!P)return;if(P.smp)return playSmp(c,out,name,P,t,midi,dur,vel,from,live);const f=mtof(midi);
+  const P=ALLSYN[name];if(!P)return;if(P.vow)return playVowel(c,out,P,t,midi,dur,vel,from,live);if(P.smp)return playSmp(c,out,name,P,t,midi,dur,vel,from,live);const f=mtof(midi);
   const mix=c.createGain(),amp=c.createGain(),fl=c.createBiquadFilter();
   fl.type='lowpass';fl.Q.value=P.q||.7;let base=(P.cut||8000)*(P.kt?Math.sqrt(f/261):1);base=Math.min(base,18000);
   fl.frequency.setValueAtTime(base,t);
@@ -3049,7 +3054,7 @@ const TIPS={play:'Play or stop the music (Space bar)',modeBtn:'Loop only the pat
  kit:'Swap every drum row to a different drum kit',steps:'How long the beat loop is',vary:'Make small random changes to the beat',fill1:'Add a short drum fill at the end of the bar',fill2:'Add a big drum fill with toms at the end',cpBeat:'Copy this beat',psBeat:'Paste a copied beat into this pattern',clearBeat:'Remove every hit',
  inst:'The instrument that plays your chords',key:'The musical key. Changing it moves every note',scale:'Major sounds happy, minor sounds sad or moody',color:'Plain chords or fancier ones with 7ths and 9ths (jazzy, R&B)',rhythm:'How the chords are played: held, stabs, arpeggios…',prog:'Ready-made chord progressions',writeProg:'Write the chosen progression into the piano roll',
  leadInst:'The sound of your melody',mGen:'Make up a melody that fits your chords',mStyle:'How busy the generated melody is',kRec:'Record what you play on the keyboard into the piano roll',kTarget:'Which track your keyboard plays and records into',midiBtn:'Use a USB MIDI keyboard (Chrome or Edge on your GitHub site)',
- aPlay:'Play your whole song from the start',clipTools:'Time-stretch a clip to the beat, or chop it into pieces',regLonger:'Make the selected region one bar longer (it loops)',regShorter:'Make the selected region one bar shorter',metBtn:'Metronome: a click on every beat while you play',cycBtn:'Repeat part of the song over and over. Drag along the bar numbers to choose the part',drumBtn:'A virtual drummer that writes beats for you, like GarageBand',lvRec:'Record your Live Loops performance into the Arrange tab',hHarm:'Adds backup singers that follow the song key',hChoir:'Stack copies of your voice so it sounds like a group',vChop:'Cut your vocal into pieces and put them on the Sampler pads',humBtn:'Hum or sing a melody into your microphone and it turns into notes',tplBtn:'Start from a full example song',azIn:'Zoom in (or Ctrl + mouse wheel)',azOut:'Zoom out (or Ctrl + mouse wheel)',rowCtl:'Show or hide play, mute, solo, volume and delete for each drum row',addTrk:'Add another instrument, drum or audio track',regDup:'Copy the selected region or clip right after itself',regOpen:'Open this pattern in its editor',aClear:'Start the song list over',
+ aPlay:'Play your whole song from the start',singBtn:'A singing voice you play by dragging: ooh, aah, ee',clipTools:'Time-stretch a clip to the beat, or chop it into pieces',regLonger:'Make the selected region one bar longer (it loops)',regShorter:'Make the selected region one bar shorter',metBtn:'Metronome: a click on every beat while you play',cycBtn:'Repeat part of the song over and over. Drag along the bar numbers to choose the part',drumBtn:'A virtual drummer that writes beats for you, like GarageBand',lvRec:'Record your Live Loops performance into the Arrange tab',hHarm:'Adds backup singers that follow the song key',hChoir:'Stack copies of your voice so it sounds like a group',vChop:'Cut your vocal into pieces and put them on the Sampler pads',humBtn:'Hum or sing a melody into your microphone and it turns into notes',tplBtn:'Start from a full example song',azIn:'Zoom in (or Ctrl + mouse wheel)',azOut:'Zoom out (or Ctrl + mouse wheel)',rowCtl:'Show or hide play, mute, solo, volume and delete for each drum row',addTrk:'Add another instrument, drum or audio track',regDup:'Copy the selected region or clip right after itself',regOpen:'Open this pattern in its editor',aClear:'Start the song list over',
  vRec:'Record your voice with the beat. Use headphones!',vPrev:'Hear your vocal with its effects',vPre:'Quick vocal sound settings',tOn:'Auto-tune snaps your voice onto the right notes',tMode:'Song key: snaps to notes that fit the song. Any note: snaps to the nearest note',
  xGo:'Save your song as an MP3 file',xTracks:'Save every track as its own MP3, in a zip file',pSave:'Save everything to a project file you can open later',shareGo:'Make a link your friends can open to hear your song',sharePrev:'See what your friends will see',artist:'Your name, shown on play links',
  lofi:'Lo-fi muffles the whole song like an old tape',sat:'Warm, slightly crunchy saturation on the whole song',scAmt:'How much the other tracks duck when the kick hits',autoMix:'Balance the track volumes automatically'};
@@ -3462,6 +3467,47 @@ function regLen(d){const r=selRegObj();if(!r){laneMsg('Click a region first.');r
   if(cut)laneMsg('Made it longer. The next region on this track now starts a bar later.')}
 $('regLonger').onclick=()=>regLen(1);$('regShorter').onclick=()=>regLen(-1);
 $('mRegLonger').onclick=()=>{regLen(1);mRegSync()};$('mRegShorter').onclick=()=>{regLen(-1);mRegSync()};
+
+// ---------- vowel singer: a synth that sings "ooh", "aah", "ee" (formant synthesis) ----------
+const VOWELS={u:[[330,600,2400],[1,.32,.08]],o:[[450,800,2830],[1,.45,.1]],a:[[780,1150,2900],[1,.55,.14]],e:[[420,1650,2700],[1,.35,.12]],i:[[280,2150,3000],[1,.22,.1]]};
+const VOW_ORDER=['u','o','a','e','i'];
+function vowelAt(x){const n=VOW_ORDER.length-1,p=Math.max(0,Math.min(1,x))*n,i=Math.min(n-1,Math.floor(p)),f=p-i,A=VOWELS[VOW_ORDER[i]],B=VOWELS[VOW_ORDER[i+1]];
+  return [A[0].map((v,k)=>v+(B[0][k]-v)*f),A[1].map((v,k)=>v+(B[1][k]-v)*f)]}
+function vowelVoice(c,out,t,f0){const src=c.createOscillator(),vib=c.createOscillator(),vg=c.createGain(),mix=c.createGain(),forms=[];src.type='sawtooth';src.frequency.setValueAtTime(f0,t);
+  vib.frequency.value=5.4;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f0*.012,t+.35);connect(vib,vg,src.frequency);
+  const pre=c.createBiquadFilter();pre.type='lowpass';pre.frequency.value=4200;src.connect(pre);
+  for(let k=0;k<3;k++){const bp=c.createBiquadFilter(),g=c.createGain();bp.type='bandpass';bp.Q.value=[7,9,12][k];connect(pre,bp,g,mix);forms.push([bp,g])}
+  mix.connect(out);src.start(t);vib.start(t);return {src,vib,forms,mix}}
+function setVowel(v,x,t,ramp){const [F,G]=vowelAt(x);v.forms.forEach(([bp,g],k)=>{if(ramp){bp.frequency.linearRampToValueAtTime(F[k],t);g.gain.linearRampToValueAtTime(G[k]*3.2,t)}else{bp.frequency.setValueAtTime(F[k],t);g.gain.setValueAtTime(G[k]*3.2,t)}})}
+function playVowel(c,out,P,t,midi,dur,vel,from,live){const f=mtof(midi),amp=c.createGain(),gate=live?c.createGain():null;connect(amp,...(gate?[gate]:[]),out);
+  const v=vowelVoice(c,amp,t,from!=null?mtof(from):f);if(from!=null)v.src.frequency.exponentialRampToValueAtTime(f,t+(P.glide||.09));
+  const x0=VOW_ORDER.indexOf(P.vow[0])/4,x1=VOW_ORDER.indexOf(P.vow[1])/4;setVowel(v,x0,t,false);setVowel(v,x0,t+.04,true);setVowel(v,x1,t+Math.max(.08,Math.min(.55,dur*.6)),true);
+  const pk=(vel??.8)*(P.vol||.5),rel=.16,end=t+Math.max(.08,dur);amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(pk,t+.05);amp.gain.setValueAtTime(pk,end);amp.gain.linearRampToValueAtTime(0,end+rel);
+  const stop=end+rel+.02;v.src.stop(stop);v.vib.stop(stop);retire(c,gate||amp,stop+.1);return gate}
+Object.assign(INST,{'Vowel Singer (ooh-aah)':{vow:['u','a'],vol:.34,glide:.09},'Vowel Singer (ooh)':{vow:['u','u'],vol:.4},'Vowel Singer (aah)':{vow:['a','a'],vol:.36},'Vowel Singer (ee-oh)':{vow:['i','o'],vol:.34},'Vowel Singer (oh-ee)':{vow:['o','i'],vol:.34}});
+for(const k of Object.keys(INST))if(INST[k].vow)ALLSYN[k]=INST[k];
+
+// ---------- sing pad: drag to sing (left/right = vowel, up/down = pitch), with echo ----------
+let sing=null;
+function singPitch(y){const sc=SCALES[S.scale].map(v=>(v+S.key)%12),lo=48,notes=[];for(let m=lo;m<lo+26;m++)if(sc.includes(m%12))notes.push(m);return notes[Math.max(0,Math.min(notes.length-1,Math.round((1-y)*(notes.length-1))))]}
+function singXY(e){const r=$('singPad').getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]}
+function singStart(e){ensureAudio();const c=ctx,[x,y]=singXY(e),m=singPitch(y),t=c.currentTime+.01,amp=c.createGain(),d=c.createDelay(2),fb=c.createGain(),wet=c.createGain(),bus=melBus();
+  d.delayTime.value=Math.min(1.9,60/S.bpm*.75);fb.gain.value=+$('singEcho').value*.7;wet.gain.value=+$('singEcho').value;connect(amp,bus);connect(amp,d,fb,d);connect(d,wet,bus);
+  const v=vowelVoice(c,amp,t,mtof(m));setVowel(v,x,t,false);amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(.55,t+.06);sing={v,amp,d,fb,wet,m,x,y};drawSing();$('singPad').setPointerCapture(e.pointerId)}
+function singMove(e){if(!sing)return;const [x,y]=singXY(e),m=singPitch(y),t=ctx.currentTime;sing.x=x;sing.y=y;setVowel(sing.v,x,t+.05,true);
+  if(m!==sing.m){sing.m=m;sing.v.src.frequency.cancelScheduledValues(t);sing.v.src.frequency.setValueAtTime(sing.v.src.frequency.value,t);sing.v.src.frequency.exponentialRampToValueAtTime(mtof(m),t+.07)}drawSing()}
+function singEnd(){if(!sing)return;const s=sing,t=ctx.currentTime;sing=null;s.amp.gain.cancelScheduledValues(t);s.amp.gain.setValueAtTime(s.amp.gain.value,t);s.amp.gain.linearRampToValueAtTime(0,t+.18);
+  s.v.src.stop(t+.25);s.v.vib.stop(t+.25);s.fb.gain.setTargetAtTime(0,t+3,.5);setTimeout(()=>{try{s.amp.disconnect();s.d.disconnect();s.wet.disconnect()}catch(e){}},6000);drawSing()}
+function drawSing(){const cv=$('singPad'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W)return;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'rgba(255,110,199,.25)');gr.addColorStop(1,'rgba(164,107,255,.3)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.6)';g.font='700 14px Inter,sans-serif';g.textAlign='center';['ooh','oh','aah','eh','ee'].forEach((l,i)=>g.fillText(l,(i/4)*(W-40)+20,H-10));
+  g.font='600 11px Inter,sans-serif';g.textAlign='left';g.fillText('high',6,16);g.fillText('low',6,H-28);
+  // a simple face that opens its mouth more for "aah"
+  const s=sing,x=s?s.x:.5,y=s?s.y:.5,cx=x*W,cy=y*H,open=s?(1-Math.abs(x-.5)*2)*.8+.2:.15;
+  g.fillStyle=s?'#ffd84a':'rgba(255,216,74,.55)';g.beginPath();g.arc(cx,cy,22,0,7);g.fill();g.fillStyle='#2a1d00';g.beginPath();g.arc(cx-8,cy-6,2.5,0,7);g.arc(cx+8,cy-6,2.5,0,7);g.fill();
+  g.beginPath();g.ellipse(cx,cy+8,x<.5?5:x>.8?9:7,Math.max(1.5,8*open),0,0,7);g.fill()}
+$('singPad').addEventListener('pointerdown',singStart);$('singPad').addEventListener('pointermove',singMove);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('singPad').addEventListener(ev,singEnd));
+$('singBtn').onclick=()=>{const f=$('singBox');f.hidden=!f.hidden;$('singBtn').classList.toggle('on',!f.hidden);if(!f.hidden)requestAnimationFrame(drawSing)};
 
 // ---------- My Songs library ----------
 let libBusy=false,lastSaved=null;

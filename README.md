@@ -21,6 +21,7 @@ Everything runs on your own computer, in the browser. Your songs, lyrics, record
 - Drummer (like GarageBand): pick a drummer and drag on a simple/complex, soft/loud pad to write beats
 - Piano roll tools (like FL Studio): quantize, strum, arpeggiate, chop, legato, humanize, flip, plus ghost notes
 - FL-style mixer with faders, pan, level meters and 3 effect slots per channel (reverb, delay, distortion, chorus, bitcrush, phaser, filter)
+- Vowel Singer sounds and a Sing pad: a synth voice that sings ooh, aah and ee, with echo
 - Synth editor with simple and advanced (3-oscillator) modes
 - Velocity bars, slide notes, scale lock and chord stamps in the piano rolls
 - Time-stretch and chop audio clips; make regions longer or shorter one bar at a time
