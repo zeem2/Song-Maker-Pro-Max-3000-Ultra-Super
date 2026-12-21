@@ -1135,7 +1135,7 @@ function setSafe(on,why){if(SAFE.on===on)return;SAFE.on=on;SAFE.late=[];if(ctx){
   if(typeof renderSafeUI==='function')renderSafeUI();if(why&&typeof toast==='function')toast(why)}
 function noteLate(){if(!playing||SAFE.on||safePref()!=='auto'||document.hidden)return;const now=performance.now();SAFE.late=SAFE.late.filter(t=>now-t<15000);SAFE.late.push(now);
   if(SAFE.late.length>=3)setSafe(true,'The audio was stuttering, so I switched on Smooth playback. Change it in Mix & project.')}
-function ensureAudio(){getCtx();if(ctx.state!=='running')ctx.resume().catch(()=>{})}
+function ensureAudio(){getCtx();if(ctx.state!=='running')ctx.resume().catch(()=>{});audioHold()}
 
 // ---------- transport ----------
 let playing=false,timer=null,nextT=0,stepI=0,queue=[],curStep=-1,curStepT=0;
@@ -2825,17 +2825,25 @@ $('xDVol').oninput=e=>{const x=xt(drumT);if(!x)return;x.vol=+e.target.value;if(c
 $('xDClear').onclick=()=>{const x=xt(drumT);if(!x)return;snap();S.xd[x.id]=Array.from({length:8},()=>Array(S.drumSteps).fill(0));renderXGrid();save()};
 
 
-// ---------- iPhone: play sound even with the silent switch on ----------
-{let unlocked=false;
-  function silentWav(){const sr=8000,n=sr/2,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
-    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
-    return URL.createObjectURL(new Blob([ab],{type:'audio/wav'}))}
-  const unlock=()=>{if(unlocked)return;unlocked=true;
-    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-    if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){try{const a=new Audio(silentWav());a.loop=true;a.playsInline=true;a.setAttribute('playsinline','');a.volume=.01;a.play().catch(()=>{})}catch(e){}}
-    try{ensureAudio();if(ctx&&ctx.state!=='running')ctx.resume()}catch(e){}};
-  document.addEventListener('touchend',unlock,{once:false,passive:true});document.addEventListener('pointerdown',unlock,{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})})}
+// ---------- iPhone: sound with the silent switch on, but let go of the phone's audio when we're quiet ----------
+// iOS treats a page with a looping <audio> + "playback" session as a music app and pauses other apps' audio.
+// So we only hold the audio while the app is actually making sound, and release it a few seconds after it goes quiet.
+const AH={el:null,held:false,last:0,ios:/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)};
+function silentWav(){const sr=8000,n=sr/2,ab=new ArrayBuffer(44+n*2),v=new DataView(ab),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([ab],{type:'audio/wav'}))}
+function audioHold(){AH.last=performance.now();if(AH.held)return;AH.held=true;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(AH.ios){try{if(!AH.el){AH.el=new Audio(silentWav());AH.el.loop=true;AH.el.playsInline=true;AH.el.setAttribute('playsinline','');AH.el.volume=.01}AH.el.play().catch(()=>{})}catch(e){}}}
+function audioBusy(){return playing||(typeof sing!=='undefined'&&!!sing)||!!(typeof micRec!=='undefined'&&micRec)||!!(typeof humRec!=='undefined'&&humRec)||!!(typeof kbRec!=='undefined'&&kbRec)||!!(typeof jRec!=='undefined'&&jRec)||!!(typeof exporting!=='undefined'&&exporting)||(typeof live!=='undefined'&&live.size>0)}
+function audioRelease(){if(!AH.held&&!(ctx&&ctx.state==='running'))return;AH.held=false;try{if(AH.el)AH.el.pause()}catch(e){}
+  try{if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{})}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}}
+setInterval(()=>{if(!AH.held&&!(ctx&&ctx.state==='running'))return;if(audioBusy()){AH.last=performance.now();return}if(performance.now()-AH.last>5000)audioRelease()},1000);
+// leaving the app: stop and let go right away, so the phone's other audio can play
+const audioAway=()=>{if(playing)stop();if(typeof sing!=='undefined'&&sing&&typeof singEnd==='function')singEnd();audioRelease()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audioAway()});
+window.addEventListener('pagehide',audioAway);
 // ---------- double-tap = double-click on touch screens ----------
 {let last={t:0,el:null,x:0,y:0};
   document.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const el=e.target.closest('.reg,.clip,#trk .trow,#aLanes .lane,#autoCv');if(!el){last.el=null;return}
