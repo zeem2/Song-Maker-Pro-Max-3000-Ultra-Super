@@ -14,7 +14,14 @@
 <title>Song Maker Pro Max 3000 Ultra Super</title>
 <meta name="claude:search" content="Song Maker Pro Max 3000 Ultra Super is a browser music studio, or DAW: a colorful GarageBand-style beat sequencer, FL Studio-style chord and bass piano rolls, an 808 designer, a sampler, vocals with auto-tune, a lyrics prompter, and song import with tempo and key detection and AI stem splitting. Dark studio look with glowing coloured pads.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<meta name="description" content="Make a whole song in your browser: beats, chords, melodies, 808s, vocals and Johan, a character who sings what you draw. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Song Maker Pro Max 3000 Ultra Super">
+<meta property="og:description" content="Make a whole song in your browser: beats, chords, melodies, 808s, vocals and Johan, a character who sings what you draw.">
+<meta property="og:image" content="https://zeem2.github.io/Song-Maker-Pro-Max-3000-Ultra-Super/icon-512.png">
+<meta name="twitter:card" content="summary">
 <style>
 :root{color-scheme:dark;--bg:#14111f;--pan:#1f1b2e;--pan2:#2a2540;--line:#3a3452;--ink:#f3eefe;--mut:#a59fc0;--acc:#ff5a4e;--teal:#2ed3b7;--gold:#ffd84a}
 *{box-sizing:border-box;min-width:0}
@@ -189,8 +196,10 @@ label>.ic:first-child{margin-right:6px}
 </div>
 <div id="mSheetBg" hidden></div><div id="mSheet" hidden role="dialog" aria-modal="true"><div class="mGrab"></div><button id="mSheetX" aria-label="Close">Done</button><div id="mSheetIn"></div></div>
 <div id="home" hidden role="dialog" aria-label="My Songs"><div class="hm">
+  <div class="hmHero"><button id="hmJohan" aria-label="Go to Johan Sing"><i></i></button><div><h1>What are we making today?</h1><p>Start a song below, or say hi to Johan and make him sing.</p></div></div>
+  <div class="hmNew"><button id="hmNew" class="on"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> New song</button><label class="f">Style <select id="hmGenre"></select></label></div>
+  <h2 class="hmH">Or start from a template</h2><div id="hmTpl"></div>
   <div class="hmTop"><h2>My Songs</h2><span id="hmCount" class="hint"></span><span class="grow"></span><button id="hmBack">Back to my song</button></div>
-  <div class="hmNew"><button id="hmNew" class="on"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> New song</button><label class="f">Style <select id="hmGenre"></select></label><span class="hint">or start from a template:</span><span id="hmTpl"></span></div>
   <div id="hmGrid" class="hmGrid"></div>
   <p class="hint">Songs are saved in this browser. Use "Export &amp; project files" to move a song to another computer. Right-click a song (or press its menu) to rename, duplicate or delete it.</p>
 </div></div>
@@ -200,14 +209,19 @@ label>.ic:first-child{margin-right:6px}
   <div id="synEd" hidden><div class="bar" style="margin:0 0 8px"><label class="f">Name <input type="text" id="synName" maxlength="24"></label><button id="synDel">Delete this synth</button></div><div id="synKnobs"></div>
   <p class="hint">Your synths show up with a ★ in every instrument list (chords, melody, bass and extra tracks). Simple mode shows the main knobs. Advanced mode adds 3 oscillators, unison, an LFO and FM, like FL Studio's 3xOsc.</p></div>
 </div></div>
+<dialog id="keysDlg" aria-labelledby="keysH"><h2 id="keysH">Keyboard shortcuts</h2><div class="kGrid">
+  <div><h3>Everywhere</h3><p><kbd>Space</kbd> Play or stop</p><p><kbd>Ctrl</kbd> <kbd>Z</kbd> Undo</p><p><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd> Redo</p><p><kbd>?</kbd> This list</p></div>
+  <div><h3>Notes and beats</h3><p><kbd>Ctrl</kbd> <kbd>C</kbd> Copy</p><p><kbd>Ctrl</kbd> <kbd>V</kbd> Paste</p><p><kbd>Ctrl</kbd> <kbd>D</kbd> Duplicate notes</p><p><kbd>Delete</kbd> Delete picked notes</p><p><kbd>Ctrl</kbd> + wheel Zoom a piano roll</p></div>
+  <div><h3>Play live</h3><p><kbd>A</kbd> to <kbd>K</kbd> White keys</p><p><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> Black keys</p><p><kbd>Z</kbd> <kbd>X</kbd> Octave down, up</p><p><kbd>1</kbd> to <kbd>7</kbd> Chords (Chords tab)</p><p><kbd>1</kbd> to <kbd>0</kbd> Sampler cues (other tabs)</p></div>
+  </div><form method="dialog"><button class="on">Got it</button></form></dialog>
 <header class="top"><div class="wrap">
-  <h1 class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#12101c"/><rect x="9" y="25" width="7" height="14" rx="3.5" fill="#ff5a4e"/><rect x="19.5" y="19" width="7" height="26" rx="3.5" fill="#ff6ec7"/><rect x="30" y="13" width="7" height="38" rx="3.5" fill="#a46bff"/><rect x="40.5" y="20" width="7" height="24" rx="3.5" fill="#3fa9ff"/><rect x="51" y="24" width="7" height="16" rx="3.5" fill="#2ed3b7"/></svg>Song Maker <b>Pro Max 3000 Ultra Super</b></h1>
+  <h1 class="brand"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#12101c"/><rect x="9" y="25" width="7" height="14" rx="3.5" fill="#ff5a4e"/><rect x="19.5" y="19" width="7" height="26" rx="3.5" fill="#ff6ec7"/><rect x="30" y="13" width="7" height="38" rx="3.5" fill="#a46bff"/><rect x="40.5" y="20" width="7" height="24" rx="3.5" fill="#3fa9ff"/><rect x="51" y="24" width="7" height="16" rx="3.5" fill="#2ed3b7"/></svg><span>Song Maker <b>Pro Max 3000 Ultra Super</b></span></h1>
   <button id="play" aria-label="Play or stop (space)"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
   <button id="modeBtn" title="Loop the pattern you are editing, or play the whole song from the Arrange tab"><svg class="ic" aria-hidden="true"><use href="#i-loop"/></svg> Loop pattern</button>
   <button id="metBtn" aria-pressed="false" title="Metronome click while playing"><svg class="ic" aria-hidden="true"><use href="#i-marker"/></svg> Click</button>
   <div class="bpm"><button id="bpmDn" aria-label="Slower">−</button><input id="bpm" type="number" min="50" max="200" aria-label="Tempo in BPM"><button id="bpmUp" aria-label="Faster">+</button><span style="color:var(--mut);font-size:13px">BPM</span></div>
   <label class="f">Swing <input id="swing" type="range" min="0" max="0.7" step="0.01"></label>
-  <label class="f">Genre <select id="genre"></select></label>
+  <label class="f gen">Genre <select id="genre"></select></label>
   <button id="reloadGenre" title="Load the selected genre's preset again">Load preset</button>
   <button id="inspire">Inspire me</button>
   <button id="phoneBtn" class="touchOnly"><svg class="ic" aria-hidden="true"><use href="#i-tracks"/></svg> Phone layout</button>
@@ -215,7 +229,8 @@ label>.ic:first-child{margin-right:6px}
   <button id="jamBtn"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> Live jam</button>
   <span id="jamPeople"></span>
   <button id="learnBtn"><svg class="ic" aria-hidden="true"><use href="#i-learn"/></svg> Lessons</button>
-  <button id="undo" title="Undo (Ctrl+Z)">Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+  <button id="keysBtn" class="icoB" aria-label="Keyboard shortcuts">?</button>
+  <button id="undo" class="icoB" aria-label="Undo" title="Undo (Ctrl+Z)"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg></button><button id="redo" class="icoB" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg></button>
   <span class="grow"></span>
   <canvas id="meter" width="240" height="80" aria-hidden="true"></canvas>
 </div></header>
@@ -229,19 +244,19 @@ label>.ic:first-child{margin-right:6px}
 .hint{color:var(--mut);font-size:13px;margin:4px 0 0}
 </style>
 <div class="wrap">
-<nav class="tabs" role="tablist">
+<nav class="tabs" role="tablist" aria-label="Song sections">
   <button data-tab="beats" class="on">Beats</button>
   <button data-tab="chords">Chords</button>
   <button data-tab="melody">Melody</button>
   <button data-tab="johan">Johan Sing</button>
   <button data-tab="bass">808 &amp; bass</button>
-  <button data-tab="arrange">Arrange</button>
+  <button data-tab="arrange" class="sep">Arrange</button>
   <button data-tab="live">Live Loops</button>
-  <button data-tab="sampler">Sampler</button>
+  <button data-tab="sampler" class="sep">Sampler</button>
   <button data-tab="vocals">Vocals</button>
   <button data-tab="lyrics">Lyrics</button>
   <button data-tab="song">Import song</button>
-  <button data-tab="mix">Mix &amp; project</button>
+  <button data-tab="mix" class="sep">Mix &amp; project</button>
 </nav>
 
 <style>
@@ -432,7 +447,7 @@ textarea{width:100%;min-height:90px;background:#0e0c17;color:var(--ink);border:1
   <p class="hint" id="mStripHint">Tap a strip to play that chord. Higher up the strip plays it higher. The bottom box plays the bass note. Glowing chords sound good next. Press record to write what you play into the song.</p>
 </section>
 <section id="johan" class="panel">
-  <fieldset id="singBox"><legend>Johan Sing</legend><canvas id="singer3d" hidden aria-hidden="true"></canvas><canvas id="singer2d" hidden aria-hidden="true"></canvas><canvas id="singPad" aria-label="Hold and drag to make Johan sing. Left to right changes the vowel, up and down changes the note."></canvas>
+  <fieldset id="singBox"><legend>Johan Sing</legend><div class="sgStage"><canvas id="singer3d" hidden aria-hidden="true"></canvas><canvas id="singer2d" hidden aria-hidden="true"></canvas></div><canvas id="singPad" aria-label="Hold and drag to make Johan sing. Left to right changes the vowel, up and down changes the note."></canvas>
     <div class="bar" style="margin:6px 0 0"><label class="f">Echo <input type="range" id="singEcho" min="0" max="0.8" step="0.01" value="0.45"></label><button id="singerBtn">3D Johan</button></div>
     <p class="hint">Hold and drag to make Johan sing. Left to right goes ooh → oh → aah → eh → ee. Up and down changes the note, and it always stays in your song's key. The echo repeats in time with your beat. To put Johan in your song, press <b>Record Johan</b> and sing along, or draw notes in his piano roll below.</p></fieldset>
   <div class="bar" id="jBar">
@@ -595,7 +610,7 @@ textarea{width:100%;min-height:90px;background:#0e0c17;color:var(--ink);border:1
       <p class="hint">Each line gets the number of bars you choose. Lines in [brackets] are section labels and take no time. The small number shows syllables, to help keep your flow even.</p></div>
     <div><div id="cnt"></div><div id="prompt" aria-live="polite"></div></div>
   </div>
-  <p class="hint"><b>Recording:</b> this page can't use your microphone, so it can't record by itself. To record a take: start a voice memo on your phone, press "Practice with count-in" here and sing along, then import the take on the Vocals tab. Turn on "Play with the beat" there and use "Line up (nudge)" until it sits in time.</p>
+  <p class="hint"><b>Recording:</b> press "Record take" and sing along after the count-in. Your browser asks to use the microphone the first time, so choose Allow, and wear headphones so the beat stays out of your recording. The take lands on the Vocals tab. Already have a voice memo? Import it there instead.</p>
 </section>
 
 <style>
@@ -1202,8 +1217,7 @@ function frame(){{const now=performance.now();if(playing&&lastFrameT&&now-lastFr
   if(active==='lyrics')tickLyr();
   if(active==='song'&&songBuf){drawSong();$('sgTime').textContent=fmt(songNow())+' / '+fmt(songBuf.duration)}
   if(active==='sampler'){drawWave();drawLane();if(cpv&&ctx&&ctx.currentTime<cpv.t0+cpv.dur+.1)drawClip()}
-  mg.clearRect(0,0,240,80);
-  if(chain){const a=new Uint8Array(chain.an.frequencyBinCount);chain.an.getByteFrequencyData(a);const n=24;for(let i=0;i<n;i++){const v=a[Math.floor(i*a.length/n*.7)]/255;mg.fillStyle=`hsl(${350-i*7} 90% 62%)`;mg.fillRect(i*10+2,80-v*76,7,v*76)}}
+  if(chain&&meter.offsetParent){mg.clearRect(0,0,240,80);const a=new Uint8Array(chain.an.frequencyBinCount);chain.an.getByteFrequencyData(a);const n=24;for(let i=0;i<n;i++){const v=a[Math.floor(i*a.length/n*.7)]/255;mg.fillStyle=`hsl(${350-i*7} 90% 62%)`;mg.fillRect(i*10+2,80-v*76,7,v*76)}}
   requestAnimationFrame(frame);
 }
 
@@ -1212,7 +1226,7 @@ function snapRows(){snap()}
 let redoH=[];
 function snapObj(){return JSON.stringify({xt:S.xtracks,xn:S.xn,xd:S.xd,tr:S.tracks,mx:S.mix,ln:S.lanes,au:S.auto,lead:S.lead,notes:S.notes,drums:S.drums,dn:S.drumNotes,rows:S.rows,rc:S.rowClip,rvol:S.rowVol,mu:S.mute,so:S.solo,hits:S.samp.hits,bm:S.bassMode,bd:S.bassDraw})}
 function snap(){redoH=[];hist.push(JSON.stringify({xt:S.xtracks,xn:S.xn,xd:S.xd,tr:S.tracks,mx:S.mix,ln:S.lanes,au:S.auto,lead:S.lead,notes:S.notes,drums:S.drums,dn:S.drumNotes,rows:S.rows,rc:S.rowClip,rvol:S.rowVol,mu:S.mute,so:S.solo,hits:S.samp.hits,bm:S.bassMode,bd:S.bassDraw}));if(hist.length>80)hist.shift()}
-function restoreSnap(h){const o=JSON.parse(h);if(o.xt){S.xtracks=o.xt;S.xn=o.xn||{};S.xd=o.xd||{};renderTSel()}if(o.tr){S.tracks=o.tr;if(active==='arrange')renderArr()}if(o.mx){S.mix=o.mx;renderMix();applyMix()}if(o.lead)S.lead=o.lead;if(o.ln){S.lanes=o.ln;S.auto=o.au||{};if(active==='arrange')renderArr()}S.notes=o.notes;S.drums=o.drums;if(o.dn)S.drumNotes=o.dn;if(o.rows){S.rows=o.rows;S.rowClip=o.rc;S.rowVol=o.rvol;S.mute=o.mu;S.solo=o.so;renderGrid();renderClips()}if(o.hits)S.samp.hits=o.hits;if(o.bd){S.bassDraw=o.bd;S.bassMode=o.bm}bsel.clear();renderBassMode();sel.clear();if(typeof lsel!=='undefined')lsel.clear();if(o.rows)fitPats();changed(true);renderCues()}
+function restoreSnap(h){const o=JSON.parse(h);if(o.xt){S.xtracks=o.xt;S.xn=o.xn||{};S.xd=o.xd||{};renderTSel()}if(o.tr){S.tracks=o.tr;if(active==='arrange')renderArr()}if(o.mx){S.mix=o.mx;renderMix();applyMix()}if(o.lead)S.lead=o.lead;if(o.ln){S.lanes=o.ln;S.auto=o.au||{};if(active==='arrange')renderArr()}S.notes=o.notes;S.drums=o.drums;if(o.dn)S.drumNotes=o.dn;if(o.rows){S.rows=o.rows;S.rowClip=o.rc;S.rowVol=o.rvol;S.mute=o.mu;S.solo=o.so;renderGrid();renderClips()}if(o.hits)S.samp.hits=o.hits;if(o.bd){S.bassDraw=o.bd;S.bassMode=o.bm}bsel.clear();renderBassMode();sel.clear();if(typeof lsel!=='undefined')lsel.clear();if(johanRoll){jsel.clear();jVowSync()}if(o.rows)fitPats();changed(true);renderCues()}
 function undo(){const h=hist.pop();if(!h)return;redoH.push(snapObj());restoreSnap(h)}
 function redo(){const h=redoH.pop();if(!h)return;hist.push(snapObj());restoreSnap(h)}
 function fitPats(){const N=S.rows.length;eachPat(p=>{p.drums=Array.from({length:N},(_,r)=>p.drums[r]||Array(p.drumSteps).fill(0));p.drumNotes=Array.from({length:N},(_,r)=>p.drumNotes[r]||Array(p.drumSteps).fill(null))})}
@@ -2294,7 +2308,7 @@ function renderPats(){
   $('pInfo').textContent=(S.songMode?'Song mode: the timeline plays. ':'')+(Math.max(S.bars*16,S.drumSteps)/16)+' bars';
   $('modeBtn').classList.toggle('song',S.songMode);$('modeBtn').innerHTML=S.songMode?ICON('song')+' Play song':ICON('loop')+' Loop pattern';
 }
-function loadPat(i){if(i===S.cur)return;storeCur();S.cur=i;PAT_FIELDS.forEach(k=>S[k]=S.pats[i][k]);if(drumT!=='main')setTimeout(renderXGrid);hist=[];redoH=[];sel.clear();bsel.clear();lsel.clear();cursor=0;
+function loadPat(i){if(i===S.cur)return;storeCur();S.cur=i;PAT_FIELDS.forEach(k=>S[k]=S.pats[i][k]);if(drumT!=='main')setTimeout(renderXGrid);hist=[];redoH=[];sel.clear();bsel.clear();lsel.clear();if(johanRoll){jsel.clear();jVowSync()}cursor=0;
   $('steps').value=S.drumSteps;renderGrid();renderChordUI();buildBass();renderBassMode();if(active==='chords'||active==='bass'||active==='melody')layoutRoll();renderPats();if(active==='arrange')renderArr();save();jamWhere()}
 $('pchips').onclick=e=>{const b=e.target.closest('[data-pp]');if(b)loadPat(+b.dataset.pp)};
 $('pNew').onclick=()=>{storeCur();const N=S.rows.length,st=S.drumSteps;S.pats.push({name:String.fromCharCode(65+S.pats.length),drums:Array.from({length:N},()=>Array(st).fill(0)),drumNotes:Array.from({length:N},()=>Array(st).fill(null)),drumSteps:st,notes:[],lead:[],bars:S.bars,bassMode:'auto',bassDraw:[],xn:Object.fromEntries(S.xtracks.filter(t=>t.type==='inst').map(t=>[t.id,[]])),xd:Object.fromEntries(S.xtracks.filter(t=>t.type==='drum').map(t=>[t.id,Array.from({length:8},()=>Array(st).fill(0))]))});loadPat(S.pats.length-1)};
@@ -2437,15 +2451,15 @@ const pmsg=t=>{$('pInfo').textContent=t;clearTimeout(pmsg.t);pmsg.t=setTimeout(r
 function copyBeat(){clip2={kind:'beat',drums:JSON.parse(JSON.stringify(S.drums)),dn:JSON.parse(JSON.stringify(S.drumNotes)),st:S.drumSteps};pmsg('Beat copied. Switch pattern and paste.')}
 function pasteBeat(){if(!clip2||clip2.kind!=='beat'){pmsg('Copy a beat first.');return}snap();const n=S.drumSteps;S.drums=S.drums.map((_,r)=>Array.from({length:n},(_,i)=>(clip2.drums[r]||[])[i%clip2.st]||0));S.drumNotes=S.drumNotes.map((_,r)=>Array.from({length:n},(_,i)=>(clip2.dn[r]||[])[i%clip2.st]??null));renderPads();save();pmsg('Beat pasted.')}
 $('cpBeat').onclick=copyBeat;$('psBeat').onclick=pasteBeat;
-function trackArr(k){return k==='lead'?melNotes():k==='bass'?(adoptBass(),S.bassDraw):S.notes}
-function trackSel(k){return k==='lead'?lsel:k==='bass'?bsel:sel}
-function setTrack(k,a){if(k==='lead')setMel(a);else if(k==='bass'){S.bassDraw=a;bassNotes=a}else S.notes=a}
+function trackArr(k){return k==='johan'?(johanTrack(true),johanNotes()):k==='lead'?melNotes():k==='bass'?(adoptBass(),S.bassDraw):S.notes}
+function trackSel(k){return k==='johan'?jsel:k==='lead'?lsel:k==='bass'?bsel:sel}
+function setTrack(k,a){if(k==='johan'){const x=johanTrack(true);if(x)S.xn[x.id]=a}else if(k==='lead')setMel(a);else if(k==='bass'){S.bassDraw=a;bassNotes=a}else S.notes=a}
 function dupNotes(k){const arr=trackArr(k),sl=trackSel(k),L=chordSteps();let src=sl.size?arr.filter(n=>sl.has(n)):arr.filter(n=>n.s<L/2);if(!src.length)return;
   const a=Math.min(...src.map(n=>n.s)),b=Math.max(...src.map(n=>n.s+n.l)),shift=sl.size?Math.ceil((b-a)/4)*4:L/2;
   if(!sl.size)setTrack(k,(arr=>arr.filter(n=>n.s<L/2))(arr));const cp=src.map(n=>({...n,s:n.s+shift})).filter(n=>n.s<L);trackArr(k).push(...cp);sl.clear();cp.forEach(n=>sl.add(n))}
 function copyNotes(k){const arr=trackArr(k),sl=trackSel(k),src=sl.size?arr.filter(n=>sl.has(n)):arr;clip2={kind:'notes',track:k,notes:JSON.parse(JSON.stringify(src))};pmsg(src.length+' notes copied.')}
 function pasteNotes(k){if(!clip2||clip2.kind!=='notes'){pmsg('Copy some notes first.');return}snap();const L=chordSteps(),add=clip2.notes.filter(n=>n.s<L).map(n=>({...n}));trackArr(k).push(...add);const sl=trackSel(k);sl.clear();add.forEach(n=>sl.add(n));changed();pmsg(add.length+' notes pasted.')}
-const tabTrack=()=>active==='melody'?'lead':active==='bass'?'bass':active==='chords'?'chords':null;
+const tabTrack=()=>active==='johan'?'johan':active==='melody'?'lead':active==='bass'?'bass':active==='chords'?'chords':null;
 
 // ---------- play with the computer keyboard / MIDI ----------
 const KEYMAP={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,';':16};
@@ -2864,7 +2878,7 @@ function tabClick(t){const b=document.querySelector(`.tabs [data-tab="${t}"]`);i
 function mGo(t){mTab=t;document.body.dataset.mt=t;document.querySelectorAll('.mTabs [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===t));
   if(t==='song')tabClick('arrange');else if(t==='beats')tabClick('beats');else if(t==='mix')tabClick('mix');else if(t==='play')mPlaySub(mPS);else if(t==='share'){openShare();return}
   kbForce=t==='play'&&mPS==='strips'?'chords':null;mRegSync();window.scrollTo(0,0)}
-function mPlaySub(ps){mPS=ps;document.querySelectorAll('.mSub [data-ps]').forEach(b=>b.classList.toggle('on',b.dataset.ps===ps));
+function mPlaySub(ps){mPS=ps;document.querySelectorAll('.mSub [data-ps]').forEach(b=>b.classList.toggle('on',b.dataset.ps===ps));requestAnimationFrame(()=>{const w=document.querySelector('.mSub'),b=w.querySelector('.on');if(b)w.scrollLeft=b.offsetLeft-w.offsetLeft-(w.clientWidth-b.offsetWidth)/2});
   if(ps==='strips'){tabClick('chords');document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show',p.id==='mplay'));renderStrips();kbForce='chords'}
   else{const tb=ps==='roll'?'chords':ps==='melody'||ps==='johan'?ps:'bass';tabClick(tb);kbForce=null;$(tb).prepend(document.querySelector('.mSub'))}
   if(ps==='strips')$('mplay').prepend(document.querySelector('.mSub'))}
@@ -2872,13 +2886,13 @@ document.querySelectorAll('.mSub [data-ps]').forEach(b=>b.onclick=()=>mPlaySub(b
 document.querySelectorAll('.mTabs [data-m]').forEach(b=>b.onclick=()=>mGo(b.dataset.m));
 function mSync(){if(!mm)return;$('mTitle').textContent=S.title||'My song';$('mSub').textContent=S.bpm+' BPM · '+NOTE[S.key]+' '+S.scale.toLowerCase()+(S.songMode?' · song':' · loop');
   $('mPlay').classList.toggle('on',playing);$('mPlay').innerHTML=ICON(playing?'stop':'play');$('mPlay').setAttribute('aria-label',playing?'Stop':'Play');
-  $('mRec').classList.toggle('on',!!(micRec||kbRec));$('mLoop').classList.toggle('song',!!S.songMode)}
+  $('mRec').classList.toggle('on',!!(micRec||kbRec||jRec));$('mLoop').classList.toggle('song',!!S.songMode)}
 setInterval(mSync,250);
 $('mPlay').onclick=()=>{if(!playing&&mTab==='song'&&!S.songMode){S.songMode=true;renderPats()}play()};
 $('mStart').onclick=()=>{if(playing)stop();S.playFrom=0;if(active==='arrange')renderArr();$('arrScroll').scrollLeft=0};
 $('mLoop').onclick=()=>$('modeBtn').click();
 $('mUndo').onclick=()=>undo();
-$('mRec').onclick=()=>{if(micRec){finishMic();return}if(kbRec){setKRec(false);return}
+$('mRec').onclick=()=>{if(micRec){finishMic();return}if(kbRec){setKRec(false);return}if(jRec||active==='johan'){$('jRec').click();return}
   if(mTab==='play'){if(mPS==='strips'){kbForce='chords';snap();setKRec(true);if(!playing)play()}else $('kRec').click();return}
   if(mTab==='song'){openSheet(`<h2>Record</h2><div class="mList"><button data-r="voice">${ICON('rec')} Record my voice on an audio lane</button><button data-r="chords">${ICON('keys')} Play chords into the song</button><button data-r="vocals">${ICON('rec')} Record a vocal take with auto-tune</button></div>`,el=>el.onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;closeSheet();if(b.dataset.r==='voice')$('laneRec').click();else if(b.dataset.r==='chords'){mGo('play');mPlaySub('strips');$('mRec').click()}else{tabClick('vocals');$('vRec').click()}});return}
   $('laneRec').click()};
@@ -3077,6 +3091,7 @@ $('humBtn').onclick=startHum;
 
 // ---------- hover tips ----------
 const TIPS={play:'Play or stop the music (Space bar)',modeBtn:'Loop only the pattern you are editing, or play the whole song you built on the Arrange tab',bpmDn:'Slower',bpmUp:'Faster',bpm:'Tempo: how many beats per minute',swing:'Swing makes the beat bounce instead of sounding robotic. Great for lo-fi and R&B',genre:'Pick a style. Press Load preset to start a new song in that style',reloadGenre:'Start a fresh song with the chosen genre (your current song gets replaced)',inspire:'Randomly change things up for new ideas',learnBtn:'Step-by-step lessons that show you what to press',jamBtn:'Make music together with friends in real time',undo:'Undo (Ctrl+Z)',redo:'Redo (Ctrl+Shift+Z)',
+ libBtn:'My Songs: open, copy or start a song',keysBtn:'See every keyboard shortcut (press ?)',
  pNew:'Make an empty pattern, like a new Chorus',pDup:'Copy this pattern so you can make a variation of it',pName:'Rename this pattern',pDel:'Delete this pattern',
  kit:'Swap every drum row to a different drum kit',steps:'How long the beat loop is',vary:'Make small random changes to the beat',fill1:'Add a short drum fill at the end of the bar',fill2:'Add a big drum fill with toms at the end',cpBeat:'Copy this beat',psBeat:'Paste a copied beat into this pattern',clearBeat:'Remove every hit',
  inst:'The instrument that plays your chords',key:'The musical key. Changing it moves every note',scale:'Major sounds happy, minor sounds sad or moody',color:'Plain chords or fancier ones with 7ths and 9ths (jazzy, R&B)',rhythm:'How the chords are played: held, stabs, arpeggios…',prog:'Ready-made chord progressions',writeProg:'Write the chosen progression into the piano roll',
@@ -3216,6 +3231,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Escape')stopSample();
   else if(active==='chords'&&(e.key==='Delete'||e.key==='Backspace')&&sel.size){snap();S.notes=S.notes.filter(n=>!sel.has(n));sel.clear();changed()}
   else if(active==='arrange'&&(e.key==='Delete'||e.key==='Backspace')&&(selRegObj()||selClipObj())&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){$('clipDel').click()}
+  else if(active==='johan'&&(e.key==='Delete'||e.key==='Backspace')&&jsel.size){e.preventDefault();snap();setTrack('johan',johanNotes().filter(n=>!jsel.has(n)));jsel.clear();jVowSync();changed()}
   else if(active==='melody'&&(e.key==='Delete'||e.key==='Backspace')&&lsel.size){snap();setMel(melNotes().filter(n=>!lsel.has(n)));lsel.clear();changed()}
   else if(active==='bass'&&(e.key==='Delete'||e.key==='Backspace')&&bsel.size){snap();adoptBass();S.bassDraw=S.bassDraw.filter(n=>!bsel.has(n));bsel.clear();changed()}
 });
@@ -3657,7 +3673,7 @@ function playJohan(c,bus,x,n,t,dur,from){const P=INST[x.inst]&&INST[x.inst].vow?
 function previewJohan(ps,vo){ensureAudio();const x=johanTrack(),P=INST[JOHAN_INST]||{vow:['a','a'],vol:.36};playVowel(ctx,x?xBus(chain,x):chain.chords,P,ctx.currentTime+.01,ps[0],.45,.8,null,false,vo||[[0,jVow]])}
 // the vowel at a moment, from a path of [time, vowel] points
 function sgPathAt(p,at){if(!p||!p.length)return .5;if(at<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(at<p[i][0]){const [t0,x0]=p[i-1],[t1,x1]=p[i];return x0+(x1-x0)*(at-t0)/Math.max(1e-4,t1-t0)}return p[p.length-1][1]}
-johanRoll=makeRoll({tab:'johan',cv:$('jroll'),wrap:$('jrollWrap'),LO:45,HI:79,get:johanNotes,sel:jsel,tool:()=>jtool,len:()=>+$('jnlen').value,snapOn:()=>true,color:'#5a5ad8',lane:'ref',
+johanRoll=makeRoll({ctx:e=>{rollCtx(e,'johan');jVowSync()},tab:'johan',cv:$('jroll'),wrap:$('jrollWrap'),LO:45,HI:79,get:johanNotes,sel:jsel,tool:()=>jtool,len:()=>+$('jnlen').value,snapOn:()=>true,color:'#5a5ad8',lane:'ref',
   preview:ps=>previewJohan(ps),place:root=>[root],beforeEdit:()=>johanTrack(true),newProps:()=>({vo:jMakePath(jVow,$('jSlide').value)}),label:jLabel,colorOf:n=>JVC[vIdx(jPath(n)[0][1])],decorate:jDecor});
 $('jroll').style.touchAction='none';
 document.querySelectorAll('[data-jtool]').forEach(b=>b.onclick=()=>{jtool=b.dataset.jtool;$('jroll').style.touchAction=jtool==='scroll'?'pan-x pan-y':'none';document.querySelectorAll('[data-jtool]').forEach(q=>q.classList.toggle('on',q===b))});
@@ -3747,16 +3763,32 @@ $('hmGrid').addEventListener('click',e=>{const mb=e.target.closest('[data-hmore]
 $('hmGrid').addEventListener('keydown',e=>{const c=e.target.closest('[data-hid]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();libOpen(c.dataset.hid)}});
 $('hmGrid').addEventListener('contextmenu',e=>{const c=e.target.closest('[data-hid]');if(!c)return;const id=c.dataset.hid;showCtx(e,[['Open',()=>libOpen(id)],['Rename',()=>libRename(id)],['Duplicate (new version)',()=>libDup(id)],'-',['Delete',()=>libDel(id)]])});
 $('hmBack').onclick=homeClose;
+$('hmJohan').onclick=()=>{homeClose();$('singBtn').click()};
 $('libBtn').onclick=()=>homeOpen(true);
 $('hmNew').onclick=()=>libNew({genre:+$('hmGenre').value});
 $('hmTpl').onclick=e=>{const b=e.target.closest('[data-tpl]');if(b)libNew({tpl:b.dataset.tpl})};
 opts($('hmGenre'),GENRES.map((g,i)=>[i,g.name]));
-$('hmTpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<button data-tpl="${k}">${ICON('spark')} ${esc(t.title)}</button>`).join('');
+$('hmTpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<button data-tpl="${k}"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small></button>`).join('');
 function libBoot(){if(playerMode)return;libInit();lastSaved=JSON.stringify(S);let skip=false;try{skip=!!sessionStorage.getItem('songmaker-skiphome');sessionStorage.removeItem('songmaker-skiphome')}catch(e){}
   let nw=null;try{nw=JSON.parse(sessionStorage.getItem('songmaker-new')||'null');sessionStorage.removeItem('songmaker-new')}catch(e){}
   if(nw){if(nw.tpl&&TPL[nw.tpl])applyTemplate(nw.tpl);else{loadGenre(nw.genre||0);const n=libList().length;S.title=('Song '+n).slice(0,60);renderAll();save()}libTouch();skip=true;
     toast(nw.tpl?'New song from the '+TPL[nw.tpl].title+' template. Press play!':'New song started. It\'s saved in My Songs.')}
   if(!skip&&!location.hash.startsWith('#s=')&&!location.hash.startsWith('#jam='))homeOpen(false)}
+
+// ---------- page polish: tabs, folded help, shortcuts list ----------
+{const tabs=[...document.querySelectorAll('.tabs [data-tab]')];
+  const sync=b=>{document.body.dataset.sec=b.dataset.tab;tabs.forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1});
+    const w=b.parentNode;if(w.scrollWidth>w.clientWidth)w.scrollLeft=b.offsetLeft-w.offsetLeft-(w.clientWidth-b.offsetWidth)/2};
+  tabs.forEach((b,i)=>{b.id='tab-'+b.dataset.tab;b.setAttribute('role','tab');b.setAttribute('aria-controls',b.dataset.tab);const p=$(b.dataset.tab);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);
+    b.addEventListener('click',()=>sync(b));
+    b.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key],n=d?tabs[(i+d+tabs.length)%tabs.length]:e.key==='Home'?tabs[0]:e.key==='End'?tabs[tabs.length-1]:null;if(n){e.preventDefault();n.click();n.focus()}})});
+  sync(tabs.find(b=>b.dataset.tab===active)||tabs[0]);
+  // the tab row sticks right under the header, whatever height the header has
+  new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.querySelector('.top').offsetHeight+'px')).observe(document.querySelector('.top'));
+  // long explanations fold away behind "How this works"
+  document.querySelectorAll('.panel p.hint:not([id])').forEach(p=>{if(p.textContent.length<150||p.querySelector('[id]'))return;const d=document.createElement('details'),s=document.createElement('summary');d.className='help';s.textContent='How this works';p.replaceWith(d);d.append(s,p)});
+  const dl=$('keysDlg');$('keysBtn').onclick=()=>dl.showModal();dl.addEventListener('click',e=>{if(e.target===dl)dl.close()});
+  document.addEventListener('keydown',e=>{if(e.key!=='?'||dl.open||/^(TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.tagName==='INPUT'&&!/^(range|checkbox)$/.test(e.target.type))return;e.preventDefault();dl.showModal()})}
 
 // ---------- boot ----------
 setTimeout(()=>{if(!location.hash.startsWith('#s='))smpReady()},1500);
@@ -4011,6 +4043,59 @@ body.mm #jamChat.open #jamChatTog{display:none}
 #plTime{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:6px}
 .plBtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 #plNote{color:var(--mut);font-size:13px;max-width:560px;text-align:center}
+</style>
+<style id="polish">
+/* ---- polish: compact header, sticky tabs, calmer pages ---- */
+.icoB{width:40px;padding:0;display:inline-grid;place-items:center;font-weight:700}#redo .ic{transform:scaleX(-1)}
+.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+body[data-sec=sampler] #pstrip,body[data-sec=vocals] #pstrip,body[data-sec=lyrics] #pstrip,body[data-sec=song] #pstrip,body[data-sec=mix] #pstrip{display:none}
+.tools{flex-wrap:wrap}.tools button{align-self:center}
+@media (min-width:761px) and (min-height:501px){
+  .top .wrap{gap:8px;padding-block:8px}
+  .top button:not(#play),.top select,.top .bpm input{min-height:38px;font-size:14px;padding-inline:10px}.top .icoB,.top .bpm button{width:38px;padding:0!important}
+  .brand{display:flex;align-items:center;font-size:18px;line-height:1.1}.brand b{display:block;font-size:11px;font-weight:500;letter-spacing:0;margin-top:3px}.logo{width:36px;height:36px;margin-right:9px;flex:none}
+  #play{width:48px;height:48px}.top .bpm input{width:62px;padding-inline:2px;font-size:16px}
+  .top label.f{flex-direction:row;align-items:center;gap:7px}#swing{width:84px}.top .gen{font-size:0;gap:0}#genre{width:112px}
+  #libBtn{order:1}#jamBtn{order:2}#jamPeople{order:3}#learnBtn{order:4}#keysBtn{order:5}#undo{order:6}#redo{order:7}.top .grow{order:0}#meter{order:0;width:84px;height:36px}
+  .tabs{position:sticky;top:calc(var(--hh,64px) + 6px);z-index:4;flex-wrap:nowrap;overflow-x:auto;background:rgba(34,27,56,.88)}
+  .tabs button{flex:none}
+  .tabs .sep{margin-left:13px;position:relative}.tabs .sep::before{content:"";position:absolute;left:-9px;top:9px;bottom:9px;width:1px;background:rgba(255,255,255,.16)}
+}
+@media (min-width:1600px){.top .wrap{max-width:1760px}}
+@media (min-width:761px) and (max-width:1759px){#meter{display:none}}
+@media (min-width:761px) and (max-width:1759px){.top .bpm span{display:none}#swing{width:64px}.top :is(#libBtn,#jamBtn,#learnBtn){width:38px;font-size:0!important;padding:0!important;display:inline-grid;place-items:center}.top :is(#libBtn,#jamBtn,#learnBtn) .ic{width:18px;height:18px}}
+@media (min-width:761px) and (max-width:1439px){.top .wrap{gap:6px}.top button:not(#play),.top .bpm input{padding-inline:8px}#genre{width:100px}}
+@media (min-width:761px) and (max-width:1339px){.brand b{display:none}#swing{width:52px}.top .wrap{gap:4px}}
+#jamPeople:empty{display:none}
+/* phone beats: tools in one swipeable row so the grid is on screen */
+@media (orientation:portrait){body.mm #mainDrum>.bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-8px;padding-inline:8px}body.mm #mainDrum>.bar::-webkit-scrollbar{display:none}body.mm #mainDrum>.bar>*,body.mm #mainDrum .modes>*{flex:none}body.mm #mainDrum .modes{flex-wrap:nowrap}body.mm #mainDrum>.bar button{white-space:nowrap}}
+/* folded help */
+details.help{margin:10px 0 0;color:var(--mut);font-size:13px}details.help summary{cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px 0 8px;border-radius:10px;list-style:none}
+details.help summary::-webkit-details-marker{display:none}details.help summary::before{content:"?";width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:rgba(255,255,255,.12);color:var(--ink)}
+details.help summary:hover{color:var(--ink);background:rgba(255,255,255,.06)}details.help summary:focus-visible{outline:2px solid var(--teal)}details.help p{max-width:78ch;margin:4px 0 6px 8px;line-height:1.55}
+body.mm #arrange>details.help{display:none}
+/* Johan: big stage beside the pad */
+.sgStage{background:radial-gradient(closest-side,rgba(90,90,216,.32),transparent)}.sgStage canvas{margin:0!important}
+@media (min-width:900px) and (min-height:521px){#singBox{display:grid;grid-template-columns:320px minmax(0,1fr);column-gap:14px}#singBox>:not(.sgStage):not(#singPad){grid-column:1/-1}
+  #singer3d,#singer2d,#singPad{height:300px}#singBox:not(:has(.sgStage canvas:not([hidden]))) .sgStage{display:none}#singBox:not(:has(.sgStage canvas:not([hidden]))) #singPad{grid-column:1/-1}}
+@media (min-width:700px) and (max-height:520px){#singBox{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:10px}#singBox>:not(.sgStage):not(#singPad){grid-column:1/-1}#singer3d,#singer2d,#singPad{height:190px}}
+/* mixer: faders line up, empty effect slots stay small */
+.slot:not(.on):not(.none) input{display:none}.csF{margin-top:auto;padding-top:12px;height:192px;box-sizing:border-box}.cs:not(:has(.csM)) .csV{margin-bottom:41px}
+/* home */
+.hmHero{display:flex;align-items:center;gap:18px;margin:6px 0 18px}.hmHero h1{font-size:clamp(24px,4vw,40px);letter-spacing:-1px;margin:0 0 8px}.hmHero p{margin:0;color:var(--mut)}
+#hmJohan{flex:none;width:112px;height:112px;padding:0;border:0;background:radial-gradient(closest-side,rgba(90,90,216,.45),transparent);display:grid;place-items:center}
+#hmJohan i{display:block;width:96px;height:96px;background:url(assets/johan-sprites.png) 0 0/300% 400% no-repeat;image-rendering:pixelated;animation:johanWag 1s step-end infinite}
+@keyframes johanWag{0%{background-position:0 0}10%{background-position:50% 0}20%{background-position:100% 0}30%{background-position:0 33.333%}40%{background-position:50% 33.333%}50%{background-position:100% 33.333%}60%{background-position:0 66.667%}70%{background-position:50% 66.667%}80%{background-position:100% 66.667%}90%{background-position:0 100%}}
+.hmH{font-size:16px;margin:0 0 10px}.hmNew{align-items:flex-end}
+#hmTpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:26px}
+#hmTpl button{text-align:left;padding:14px 16px;min-height:84px;border-radius:16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:color-mix(in srgb,var(--c) 16%,transparent);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+#hmTpl button:hover{background:color-mix(in srgb,var(--c) 28%,transparent)}#hmTpl b{font-size:15px}#hmTpl small{color:#cfc7ea;font-size:12px;line-height:1.35}
+#hmTpl :nth-child(1){--c:#ff5a4e}#hmTpl :nth-child(2){--c:#ffb020}#hmTpl :nth-child(3){--c:#a46bff}#hmTpl :nth-child(4){--c:#2ed3b7}
+@media (max-width:760px){#hmTpl{grid-template-columns:1fr 1fr}#hmJohan{width:84px;height:84px}#hmJohan i{width:64px;height:64px}.hmHero{gap:12px}}
+/* shortcuts */
+#keysDlg{border:1px solid rgba(255,255,255,.16);border-radius:22px;background:#1f1932;color:var(--ink);padding:22px;width:min(780px,calc(100vw - 32px))}#keysDlg::backdrop{background:rgba(8,5,18,.6)}
+.kGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin:16px 0}.kGrid h3{font-size:14px;margin:0 0 8px}.kGrid p{margin:7px 0;font-size:14px;color:#cfc7ea}
+kbd{display:inline-block;min-width:24px;text-align:center;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.12);border-bottom:2px solid rgba(255,255,255,.2);font:600 12px Inter,system-ui,sans-serif;color:#fff}
 </style>
 </body>
 </html>
